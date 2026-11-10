@@ -60,6 +60,20 @@ class MazeGenerator:
         bit = DIRECTIONS[direction][0]
         return self.grid[y][x] & bit != 0
 
+    def remove_wall(self, x: int, y: int, direction: str) -> None:
+        """Open the wall between (x, y) and its neighbour.
+
+        Raises:
+            ValueError: If (x, y) or its neighbour is outside the grid.        """
+        bit, dx, dy, opp = DIRECTIONS[direction]
+        nx, ny = x + dx, y + dy
+        if not self.in_bounds(x, y) or not self.in_bounds(nx, ny):
+            raise ValueError(
+                f"cannot remove border wall {direction} of ({x}, {y})"
+            )
+        self.grid[y][x] &= ~bit
+        self.grid[ny][nx] &= ~DIRECTIONS[opp][0]
+
     def generate(self) -> None:
         """Build the maze (STUB: fixed 4x4 snake, entry 0,0 exit 3,3)."""
         self.grid = [
@@ -68,6 +82,15 @@ class MazeGenerator:
             [0xC, 0x5, 0x5, 0x3],
             [0xD, 0x5, 0x5, 0x6],
         ]
+
+    def neighbours(self, x: int, y: int) -> list[tuple[str, int, int]]:
+        """Return (direction, nx, ny) for each neighbour inside the grid."""
+        result: list[tuple[str, int, int]] = []
+        for direction, (_, dx, dy, _) in DIRECTIONS.items():
+            nx, ny = x + dx, y + dy
+            if self.in_bounds(nx, ny):
+                result.append((direction, nx, ny))
+        return result
 
     def solve(self) -> str:
         """Return the shortest path as N/E/S/W letters (STUB)."""

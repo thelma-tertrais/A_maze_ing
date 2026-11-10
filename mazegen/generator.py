@@ -7,6 +7,14 @@ Conventions:
     - Invalid parameters raise ValueError; this module never prints.
 """
 
+# direction: (bit, dx, dy, opposite)
+DIRECTIONS: dict[str, tuple[int, int, int, str]] = {
+    "N": (1, 0, -1, "S"),
+    "E": (2, 1, 0, "W"),
+    "S": (4, 0, 1, "N"),
+    "W": (8, -1, 0, "E"),
+}
+
 
 class MazeGenerator:
     """Generate and solve a rectangular maze.
@@ -37,10 +45,20 @@ class MazeGenerator:
         self.exit = exit
         self.perfect = perfect
         self.seed = seed
-        self.grid: list[list[int]] = []
+        self.grid: list[list[int]] = [[0xF for x in range(self.width)]
+                                      for y in range(self.height)]
         self.pattern_cells: set[tuple[int, int]] = set()
         self.path_cells: list[tuple[int, int]] = []
         self.pattern_skipped: bool = False
+
+    def in_bounds(self, x: int, y: int) -> bool:
+        """Return True if (x, y) is inside the grid."""
+        return 0 <= x < self.width and 0 <= y < self.height
+
+    def has_wall(self, x: int, y: int, direction: str) -> bool:
+        """Return True if the wall on this side of (x, y) is closed."""
+        bit = DIRECTIONS[direction][0]
+        return self.grid[y][x] & bit != 0
 
     def generate(self) -> None:
         """Build the maze (STUB: fixed 4x4 snake, entry 0,0 exit 3,3)."""

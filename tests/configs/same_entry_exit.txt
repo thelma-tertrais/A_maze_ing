@@ -1,0 +1,9 @@
+cat > tests/configs/same_entry_exit.txt << 'EOF'
+WIDTH=20
+HEIGHT=15
+ENTRY=5,5
+EXIT=5,5
+OUTPUT_FILE=maze.txt
+PERFECT=True
+SEED=42
+EOF

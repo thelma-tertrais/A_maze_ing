@@ -1,0 +1,8 @@
+cat > tests/config/missing_key.txt << 'EOF'
+WIDTH=20
+HEIGHT=15
+ENTRY=0,0
+OUTPUT_FILE=maze.txt
+PERFECT=True
+SEED=42
+EOF

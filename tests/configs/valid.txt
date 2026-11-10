@@ -1,0 +1,11 @@
+# Test config: everything is correct
+
+WIDTH=20
+HEIGHT = 15
+ENTRY=0,0
+EXIT=19,14
+
+# output settings
+OUTPUT_FILE=maze.txt
+PERFECT=True
+SEED=42

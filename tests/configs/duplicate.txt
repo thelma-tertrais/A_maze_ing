@@ -1,4 +1,3 @@
-cat > tests/configs/duplicate.txt << 'EOF'
 WIDTH=20
 HEIGHT=15
 ENTRY=0,0
@@ -7,4 +6,3 @@ WIDTH=30
 OUTPUT_FILE=maze.txt
 PERFECT=True
 SEED=42
-EOF

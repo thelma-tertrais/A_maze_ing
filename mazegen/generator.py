@@ -1,3 +1,6 @@
+import random
+
+
 """Maze generation engine for A-Maze-ing.
 
 Conventions:
@@ -14,6 +17,14 @@ DIRECTIONS: dict[str, tuple[int, int, int, str]] = {
     "S": (4, 0, 1, "N"),
     "W": (8, -1, 0, "E"),
 }
+
+PATTERN_42: list[str] = [
+    "#.#.###",
+    "#.#...#",
+    "###.###",
+    "..#.#..",
+    "..#.###",
+]
 
 
 class MazeGenerator:
@@ -64,7 +75,7 @@ class MazeGenerator:
         """Open the wall between (x, y) and its neighbour.
 
         Raises:
-            ValueError: If (x, y) or its neighbour is outside the grid.        """
+            ValueError: If (x, y) or its neighbour is outside the grid."""
         bit, dx, dy, opp = DIRECTIONS[direction]
         nx, ny = x + dx, y + dy
         if not self.in_bounds(x, y) or not self.in_bounds(nx, ny):
@@ -75,13 +86,13 @@ class MazeGenerator:
         self.grid[ny][nx] &= ~DIRECTIONS[opp][0]
 
     def generate(self) -> None:
-        """Build the maze (STUB: fixed 4x4 snake, entry 0,0 exit 3,3)."""
+        """Build a perfect maze, with the "42" pattern if it fits."""
         self.grid = [
-            [0xD, 0x5, 0x5, 0x3],
-            [0x9, 0x5, 0x5, 0x6],
-            [0xC, 0x5, 0x5, 0x3],
-            [0xD, 0x5, 0x5, 0x6],
-        ]
+            [0xF for x in range(self.width)]
+            for y in range(self.height)
+            ]
+        self._place_pattern()
+        self._carve()
 
     def neighbours(self, x: int, y: int) -> list[tuple[str, int, int]]:
         """Return (direction, nx, ny) for each neighbour inside the grid."""
@@ -99,3 +110,59 @@ class MazeGenerator:
             (0, 1), (0, 2), (1, 2), (2, 2), (3, 2), (3, 3),
         ]
         return "EEESWWWSEEES"
+
+    def _place_pattern(self) -> None:
+        """Choose where the "42" goes and fill pattern_cells.
+
+        Sets pattern_skipped to True if the maze is too small or no
+        position avoids the entry, the exit and the centre cell.
+        """
+        ph = len(PATTERN_42)
+        pw = len(PATTERN_42[0])
+        self.pattern_cells = set()
+        self.pattern_skipped = False
+        if self.width < pw + 2 or self.height < ph + 2:
+            self.pattern_skipped = True
+            return
+        centre = (self.width // 2, self.height // 2)
+        forbidden = {self.entry, self.exit, centre}
+        best_ox = (self.width - pw) // 2
+        best_oy = (self.height - ph) // 2
+        offsets = [
+            (ox, oy)
+            for oy in range(1, self.height - ph)
+            for ox in range(1, self.width - pw)
+        ]
+        offsets.sort(key=lambda o: abs(o[0] - best_ox) + abs(o[1] - best_oy))
+        for ox, oy in offsets:
+            cells = {
+                (ox + px, oy + py)
+                for py, row in enumerate(PATTERN_42)
+                for px, ch in enumerate(row)
+                if ch == "#"
+            }
+            if not cells & forbidden:
+                self.pattern_cells = cells
+                return
+        self.pattern_skipped = True
+
+    def _carve(self) -> None:
+        """Carve a perfect maze with an iterative backtracker."""
+        rng = random.Random(self.seed)
+        visited = set(self.pattern_cells)
+        stack = [self.entry]
+        visited.add(self.entry)
+        while stack:
+            x, y = stack[-1]
+            options = [
+                (d, nx, ny)
+                for d, nx, ny in self.neighbours(x, y)
+                if (nx, ny) not in visited
+                ]
+            if not options:
+                stack.pop()
+                continue
+            d, nx, ny = rng.choice(options)
+            self.remove_wall(x, y, d)
+            visited.add((nx, ny))
+            stack.append((nx, ny))

@@ -128,7 +128,7 @@ class MazeGenerator:
         forbidden = {self.entry, self.exit, centre}
         best_ox = (self.width - pw) // 2
         best_oy = (self.height - ph) // 2
-        offsets = [
+        offsets = [ 
             (ox, oy)
             for oy in range(1, self.height - ph)
             for ox in range(1, self.width - pw)

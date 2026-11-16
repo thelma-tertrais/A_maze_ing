@@ -103,6 +103,30 @@ class MazeGenerator:
                 result.append((direction, nx, ny))
         return result
 
+    def _bfs(self) -> dict[tuple[int, int], tuple[int, int]]:
+        """Explore from the entry through open walls.
+
+        Returns a dict mapping each reachable cell to the cell it was
+        reached from. The entry is its own parent.
+        """
+        parent: dict[tuple[int, int], tuple[int, int]] = {
+            self.entry: self.entry
+        }
+        queue = [self.entry]
+        while queue:
+            x, y = queue.pop(0)
+            for d, nx, ny in self.neighbours(x, y):
+                if not self.has_wall(x, y, d) and (nx, ny) not in parent:
+                    parent[(nx, ny)] = (x, y)
+                    queue.append((nx, ny))
+        return parent
+
+    def is_fully_connected(self) -> bool:
+        """Return True if every cell outside the "42" is reachable."""
+        expected = self.width * self.height - len(self.pattern_cells)
+        return len(self._bfs()) == expected
+
+
     def solve(self) -> str:
         """Return the shortest path as N/E/S/W letters (STUB)."""
         self.path_cells = [
@@ -128,7 +152,7 @@ class MazeGenerator:
         forbidden = {self.entry, self.exit, centre}
         best_ox = (self.width - pw) // 2
         best_oy = (self.height - ph) // 2
-        offsets = [ 
+        offsets = [
             (ox, oy)
             for oy in range(1, self.height - ph)
             for ox in range(1, self.width - pw)

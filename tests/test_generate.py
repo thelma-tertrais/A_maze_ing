@@ -39,4 +39,3 @@ def test_all_non_pattern_cells_reachable() -> None:
                 seen.add((nx, ny))
                 queue.append((nx, ny))
     assert len(seen) == (m.width * m.height) - (len(m.pattern_cells))
-

@@ -126,6 +126,53 @@ class MazeGenerator:
         expected = self.width * self.height - len(self.pattern_cells)
         return len(self._bfs()) == expected
 
+    def walls_coherent(self) -> bool:
+        """Return True if both sides of every inner wall agree."""
+        for y in range(self.height):
+            for x in range(self.width):
+                for d in ("E", "S"):
+                    _, dx, dy, opp = DIRECTIONS[d]
+                    nx, ny = x + dx, y + dy
+                    if not self.in_bounds(nx, ny):
+                        continue
+                    if self.has_wall(x, y, d) != self.has_wall(nx, ny, opp):
+                        return False
+        return True
+
+    def _block_open(self, bx: int, by: int) -> bool:
+        """Return True if the 3x3 block with top-left (bx, by) has no inner wall."""
+        for dy in range(3):
+            for dx in range(3):
+                x, y = bx + dx, by + dy
+                if dx < 2 and self.has_wall(x, y, "E"):
+                    return False
+                if dy < 2 and self.has_wall(x, y, "S"):
+                    return False
+        return True
+
+    def has_open_3x3(self) -> bool:
+        """Return True if any 3x3 block of the maze is fully open."""
+        for by in range(self.height - 2):
+            for bx in range(self.width - 2):
+                if self._block_open(bx, by):
+                    return True
+        return False
+
+    def count_loops(self) -> int:
+        """Return the number of independent loops (0 for a perfect maze)."""
+        passages = 0
+        for y in range(self.height):
+            for x in range(self.width):
+                for d in ("E", "S"):
+                    _, dx, dy, _ = DIRECTIONS[d]
+                    nx, ny = x + dx, y + dy
+                    if not self.in_bounds(nx, ny):
+                        continue
+                    if not self.has_wall(x, y, d):
+                        passages += 1
+        cells = self.width * self.height - len(self.pattern_cells)
+        return passages - (cells - 1)
+
     def solve(self) -> str:
         """Find the shortest path from entry to exit.
 

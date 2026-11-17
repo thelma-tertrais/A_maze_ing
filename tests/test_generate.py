@@ -30,12 +30,4 @@ def test_all_non_pattern_cells_reachable() -> None:
     """Every cell outside the "42" can be reached from the entry."""
     m = MazeGenerator(20, 15, (0, 0), (19, 14), True, 42)
     m.generate()
-    seen = {m.entry}
-    queue = [m.entry]
-    while queue:
-        x, y = queue.pop(0)
-        for d, nx, ny in m.neighbours(x, y):
-            if not m.has_wall(x, y, d) and (nx, ny) not in seen:
-                seen.add((nx, ny))
-                queue.append((nx, ny))
-    assert len(seen) == (m.width * m.height) - (len(m.pattern_cells))
+    assert m.is_fully_connected()

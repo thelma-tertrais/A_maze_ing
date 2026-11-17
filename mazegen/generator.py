@@ -126,14 +126,25 @@ class MazeGenerator:
         expected = self.width * self.height - len(self.pattern_cells)
         return len(self._bfs()) == expected
 
-
     def solve(self) -> str:
-        """Return the shortest path as N/E/S/W letters (STUB)."""
-        self.path_cells = [
-            (0, 0), (1, 0), (2, 0), (3, 0), (3, 1), (2, 1), (1, 1),
-            (0, 1), (0, 2), (1, 2), (2, 2), (3, 2), (3, 3),
-        ]
-        return "EEESWWWSEEES"
+        """Find the shortest path from entry to exit.
+
+        Fills path_cells and returns the path as N/E/S/W letters.
+        """
+        parent = self._bfs()
+        path = [self.exit]
+        while path[-1] != self.entry:
+            path.append(parent[path[-1]])
+        path.reverse()
+        self.path_cells = path
+        letters: list[str] = []
+        for i in range(len(path) - 1):
+            x, y = path[i]
+            nx, ny = path[i + 1]
+            for d, (_, dx, dy, _) in DIRECTIONS.items():
+                if (x + dx, y + dy) == (nx, ny):
+                    letters.append(d)
+        return "".join(letters)
 
     def _place_pattern(self) -> None:
         """Choose where the "42" goes and fill pattern_cells.

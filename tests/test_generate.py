@@ -15,11 +15,19 @@ def test_same_seed_same_maze() -> None:
     c.generate()
     assert a.grid != c.grid
 
+
 def test_pattern_cells_are_closed() -> None:
     """Every cell of the "42" keeps its four walls."""
     m = MazeGenerator(20, 15, (0, 0), (19, 14), True, 42)
     m.generate()
-    assert m.pattern_skipped not False
+    assert not m.pattern_skipped
     assert len(m.pattern_cells) == 20
     for x, y in m.pattern_cells:
         assert m.grid[y][x] == 0xF
+
+
+def test_all_non_pattern_cells_reachable() -> None:
+    """Every cell outside the "42" can be reached from the entry."""
+    m = MazeGenerator(20, 15, (0, 0), (19, 14), True, 42)
+    m.generate()
+    assert m.is_fully_connected()

@@ -103,13 +103,95 @@ class MazeGenerator:
                 result.append((direction, nx, ny))
         return result
 
+    def _bfs(self) -> dict[tuple[int, int], tuple[int, int]]:
+        """Explore from the entry through open walls.
+
+        Returns a dict mapping each reachable cell to the cell it was
+        reached from. The entry is its own parent.
+        """
+        parent: dict[tuple[int, int], tuple[int, int]] = {
+            self.entry: self.entry
+        }
+        queue = [self.entry]
+        while queue:
+            x, y = queue.pop(0)
+            for d, nx, ny in self.neighbours(x, y):
+                if not self.has_wall(x, y, d) and (nx, ny) not in parent:
+                    parent[(nx, ny)] = (x, y)
+                    queue.append((nx, ny))
+        return parent
+
+    def is_fully_connected(self) -> bool:
+        """Return True if every cell outside the "42" is reachable."""
+        expected = self.width * self.height - len(self.pattern_cells)
+        return len(self._bfs()) == expected
+
+    def walls_coherent(self) -> bool:
+        """Return True if both sides of every inner wall agree."""
+        for y in range(self.height):
+            for x in range(self.width):
+                for d in ("E", "S"):
+                    _, dx, dy, opp = DIRECTIONS[d]
+                    nx, ny = x + dx, y + dy
+                    if not self.in_bounds(nx, ny):
+                        continue
+                    if self.has_wall(x, y, d) != self.has_wall(nx, ny, opp):
+                        return False
+        return True
+
+    def _block_open(self, bx: int, by: int) -> bool:
+        """Return True if the 3x3 block with top-left (bx, by) has no inner wall."""
+        for dy in range(3):
+            for dx in range(3):
+                x, y = bx + dx, by + dy
+                if dx < 2 and self.has_wall(x, y, "E"):
+                    return False
+                if dy < 2 and self.has_wall(x, y, "S"):
+                    return False
+        return True
+
+    def has_open_3x3(self) -> bool:
+        """Return True if any 3x3 block of the maze is fully open."""
+        for by in range(self.height - 2):
+            for bx in range(self.width - 2):
+                if self._block_open(bx, by):
+                    return True
+        return False
+
+    def count_loops(self) -> int:
+        """Return the number of independent loops (0 for a perfect maze)."""
+        passages = 0
+        for y in range(self.height):
+            for x in range(self.width):
+                for d in ("E", "S"):
+                    _, dx, dy, _ = DIRECTIONS[d]
+                    nx, ny = x + dx, y + dy
+                    if not self.in_bounds(nx, ny):
+                        continue
+                    if not self.has_wall(x, y, d):
+                        passages += 1
+        cells = self.width * self.height - len(self.pattern_cells)
+        return passages - (cells - 1)
+
     def solve(self) -> str:
-        """Return the shortest path as N/E/S/W letters (STUB)."""
-        self.path_cells = [
-            (0, 0), (1, 0), (2, 0), (3, 0), (3, 1), (2, 1), (1, 1),
-            (0, 1), (0, 2), (1, 2), (2, 2), (3, 2), (3, 3),
-        ]
-        return "EEESWWWSEEES"
+        """Find the shortest path from entry to exit.
+
+        Fills path_cells and returns the path as N/E/S/W letters.
+        """
+        parent = self._bfs()
+        path = [self.exit]
+        while path[-1] != self.entry:
+            path.append(parent[path[-1]])
+        path.reverse()
+        self.path_cells = path
+        letters: list[str] = []
+        for i in range(len(path) - 1):
+            x, y = path[i]
+            nx, ny = path[i + 1]
+            for d, (_, dx, dy, _) in DIRECTIONS.items():
+                if (x + dx, y + dy) == (nx, ny):
+                    letters.append(d)
+        return "".join(letters)
 
     def _place_pattern(self) -> None:
         """Choose where the "42" goes and fill pattern_cells.
@@ -128,7 +210,7 @@ class MazeGenerator:
         forbidden = {self.entry, self.exit, centre}
         best_ox = (self.width - pw) // 2
         best_oy = (self.height - ph) // 2
-        offsets = [ 
+        offsets = [
             (ox, oy)
             for oy in range(1, self.height - ph)
             for ox in range(1, self.width - pw)

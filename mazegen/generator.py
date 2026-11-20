@@ -158,6 +158,23 @@ class MazeGenerator:
                     return True
         return False
 
+    def _is_dead_end(self, x: int, y: int) -> bool:
+        """Return True if (x, y) has exactly three closed walls."""
+        closed = 0
+        for d in DIRECTIONS:
+            if self.has_wall(x, y, d):
+                closed += 1
+        return closed == 3
+
+    def _dead_ends(self) -> list[tuple[int, int]]:
+        """Return every dead-end cell of the maze."""
+        return [
+            (x, y)
+            for y in range(self.height)
+            for x in range(self.width)
+            if self._is_dead_end(x, y)
+        ]
+
     def count_loops(self) -> int:
         """Return the number of independent loops (0 for a perfect maze)."""
         passages = 0

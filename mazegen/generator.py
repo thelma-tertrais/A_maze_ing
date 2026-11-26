@@ -85,14 +85,34 @@ class MazeGenerator:
         self.grid[y][x] &= ~bit
         self.grid[ny][nx] &= ~DIRECTIONS[opp][0]
 
+    def _add_wall(self, x: int, y: int, direction: str) -> None:
+        """Close the wall between (x, y) and its neighbour.
+
+        Raises:
+            ValueError: If (x, y) or its neighbour is outside the grid.
+        """
+        bit, dx, dy, opp = DIRECTIONS[direction]
+        nx, ny = x + dx, y + dy
+        if not self.in_bounds(x, y) or not self.in_bounds(nx, ny):
+            raise ValueError(
+                f"cannot add border wall {direction} of ({x}, {y})"
+            )
+        self.grid[y][x] |= bit
+        self.grid[ny][nx] |= DIRECTIONS[opp][0]
+
     def generate(self) -> None:
-        """Build a perfect maze, with the "42" pattern if it fits."""
+        """Build the maze: perfect, or a Pac-Man board if perfect is False."""
         self.grid = [
             [0xF for x in range(self.width)]
             for y in range(self.height)
             ]
         self._place_pattern()
         self._carve()
+        if not self.perfect:
+            self._open_dead_ends()
+            self._add_loops()
+            if self.count_loops() < 2:
+                raise ValueError("maze too small for Pac-Man mode")
 
     def neighbours(self, x: int, y: int) -> list[tuple[str, int, int]]:
         """Return (direction, nx, ny) for each neighbour inside the grid."""
@@ -149,6 +169,42 @@ class MazeGenerator:
                 if dy < 2 and self.has_wall(x, y, "S"):
                     return False
         return True
+
+    def _open_block_around(self, x: int, y: int) -> bool:
+        """Return True if a 3x3 block containing (x, y) is fully open."""
+        for by in range(max(0, y - 2), min(y, self.height - 3) + 1):
+            for bx in range(max(0, x - 2), min(x, self.width - 3) + 1):
+                if self._block_open(bx, by):
+                    return True
+        return False
+
+    def _candidates(
+        self, x: int, y: int, rng: random.Random
+    ) -> list[tuple[str, int, int]]:
+        """Return walls to try for a dead end, dead-end neighbours first."""
+        options = [
+            (d, nx, ny)
+            for d, nx, ny in self.neighbours(x, y)
+            if self.has_wall(x, y, d) and (nx, ny) not in self.pattern_cells
+        ]
+        rng.shuffle(options)
+        options.sort(key=lambda o: not self._is_dead_end(o[1], o[2]))
+        return options
+
+    def _open_dead_ends(self) -> None:
+        """Open one wall of each dead end, never creating a 3x3 room."""
+        rng = random.Random(self.seed)
+        ends = self._dead_ends()
+        rng.shuffle(ends)
+        for x, y in ends:
+            if not self._is_dead_end(x, y):
+                continue
+            for d, nx, ny in self._candidates(x, y, rng):
+                self.remove_wall(x, y, d)
+                if self._open_block_around(x, y):
+                    self._add_wall(x, y, d)
+                else:
+                    break
 
     def has_open_3x3(self) -> bool:
         """Return True if any 3x3 block of the maze is fully open."""

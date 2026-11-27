@@ -52,6 +52,10 @@ class MazeGenerator:
             raise ValueError("width and height must be at least 2")
         self.width = width
         self.height = height
+        if not self.in_bounds(*entry) or not self.in_bounds(*exit):
+            raise ValueError("entry and exit must be inside the maze")
+        if entry == exit:
+            raise ValueError("entry and exit must be different")
         self.entry = entry
         self.exit = exit
         self.perfect = perfect
@@ -205,6 +209,29 @@ class MazeGenerator:
                     self._add_wall(x, y, d)
                 else:
                     break
+
+    def _add_loops(self) -> None:
+        """Open extra walls until the maze has at least two loops."""
+        rng = random.Random(self.seed)
+        walls: list[tuple[int, int, str]] = []
+        for y in range(self.height):
+            for x in range(self.width):
+                for d in ("E", "S"):
+                    _, dx, dy, _ = DIRECTIONS[d]
+                    nx, ny = x + dx, y + dy
+                    if not self.in_bounds(nx, ny):
+                        continue
+                    if (self.has_wall(x, y, d)
+                            and (x, y) not in self.pattern_cells
+                            and (nx, ny) not in self.pattern_cells):
+                        walls.append((x, y, d))
+        rng.shuffle(walls)
+        for x, y, d in walls:
+            if self.count_loops() >= 2:
+                return
+            self.remove_wall(x, y, d)
+            if self._open_block_around(x, y):
+                self._add_wall(x, y, d)
 
     def has_open_3x3(self) -> bool:
         """Return True if any 3x3 block of the maze is fully open."""

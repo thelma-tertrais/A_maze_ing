@@ -7,6 +7,7 @@ name = "mazegen"
 version = "1.0.0"
 description = "Pri and Thelma's maze generator"
 requires-python = ">=3.10"
+authors = [{ name = "pthevaku" }, { name = "ttertrai" }]
 
 [tool.setuptools]
 packages = ["mazegen"]

@@ -164,7 +164,7 @@ class MazeGenerator:
         return True
 
     def _block_open(self, bx: int, by: int) -> bool:
-        """Return True if the 3x3 block with top-left (bx, by) has no inner wall."""
+        """Return True if the 3x3 block at (bx, by) has no inner wall."""
         for dy in range(3):
             for dx in range(3):
                 x, y = bx + dx, by + dy

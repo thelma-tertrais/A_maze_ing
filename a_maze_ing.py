@@ -4,6 +4,7 @@ import sys
 
 from config_loader import ConfigError, load_config
 from mazegen import MazeGenerator
+from display import render, WALL_COLORS
 
 
 def main() -> None:
@@ -30,6 +31,7 @@ def main() -> None:
                 file=sys.stderr,
             )
         write_output(maze, config.output_file, solution)
+        print("\n".join(render(maze, WALL_COLORS[0], True)))
     except (ConfigError, ValueError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
         sys.exit(1)

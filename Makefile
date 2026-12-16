@@ -3,7 +3,7 @@ CONFIG = config.txt
 MYPY_FLAGS = --warn-return-any --warn-unused-ignores \
 	--ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
-.PHONY: install run debug clean lint lint-strict test
+.PHONY: install run debug clean lint lint-strict test check
 
 install:
 	$(PYTHON) -m pip install -r requirements-dev.txt

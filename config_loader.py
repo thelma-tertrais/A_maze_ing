@@ -30,8 +30,9 @@ def read_lines(path: str) -> list[str]:
         with open(path, encoding="utf-8") as file:
             return file.read().splitlines()
     except OSError as error:
-        raise ConfigError(f"cannot read config file '{
-            path}: {error.strerror}") from error
+        raise ConfigError(
+            f"cannot read config file '{path}': {error.strerror}"
+            ) from error
 
 
 def parse_lines(lines: list[str]) -> dict[str, tuple[str, int]]:
@@ -141,7 +142,7 @@ def load_config(path: str) -> Config:
     for name, (x, y) in (("ENTRY", entry), ("EXIT", exit_pos)):
         if not (0 <= x < width and 0 <= y < height):
             raise ConfigError(
-                f"{name} ({x}, {y}) is outsiide the maze ({width}x{height})"
+                f"{name} ({x}, {y}) is outside the maze ({width}x{height})"
             )
     if entry == exit_pos:
         raise ConfigError("ENTRY and EXIT must be different cells")

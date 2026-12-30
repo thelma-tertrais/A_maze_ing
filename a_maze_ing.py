@@ -28,7 +28,7 @@ def main() -> None:
         solution = maze.solve()
         message = ""
         if maze.pattern_skipped:
-            message = "Maze too small to draw the pattern."
+            message = "Error: maze too small to draw the 42 pattern."
         write_output(maze, config.output_file, solution)
         run_menu(maze, config.output_file, message)
     except (ConfigError, ValueError, OSError) as error:

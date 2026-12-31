@@ -2,6 +2,7 @@
 
 import sys
 import random
+import os
 
 from config_loader import ConfigError, load_config
 from mazegen import MazeGenerator
@@ -16,6 +17,8 @@ def main() -> None:
 
     try:
         config = load_config(sys.argv[1])
+        if os.path.abspath(config.output_file) == os.path.abspath(sys.argv[1]):
+            raise ConfigError("OUTPUT_FILE must not be the config file")
         maze = MazeGenerator(
             config.width,
             config.height,
@@ -33,6 +36,9 @@ def main() -> None:
         run_menu(maze, config.output_file, message)
     except (ConfigError, ValueError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
+        sys.exit(1)
+    except KeyboardInterrupt:
+        print("\nInterrupted.", file=sys.stderr)
         sys.exit(1)
 
 

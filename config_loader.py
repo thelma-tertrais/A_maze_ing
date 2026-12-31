@@ -27,7 +27,7 @@ OPTIONAL_KEYS = ("SEED",)
 def read_lines(path: str) -> list[str]:
     """Return the line of the file. Raise ConfigError if it can't be read"""
     try:
-        with open(path, encoding="utf-8") as file:
+        with open(path, encoding="utf-8-sig") as file:
             return file.read().splitlines()
     except OSError as error:
         raise ConfigError(
@@ -120,6 +120,8 @@ def load_config(path: str) -> Config:
 
     width = parse_positive_int("WIDTH", *entries["WIDTH"])
     height = parse_positive_int("HEIGHT", *entries["HEIGHT"])
+    if width > 1000 or height > 1000:
+        raise ConfigError("WIDTH and HEIGHT must be at most 1000")
     entry = parse_coords("ENTRY", *entries["ENTRY"])
     exit_pos = parse_coords("EXIT", *entries["EXIT"])
     perfect = parse_bool("PERFECT", *entries["PERFECT"])

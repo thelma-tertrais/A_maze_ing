@@ -1,6 +1,3 @@
-import random
-
-
 """Maze generation engine for A-Maze-ing.
 
 Conventions:
@@ -9,6 +6,8 @@ Conventions:
     - Wall bits: N=1, E=2, S=4, W=8. A set bit means the wall is closed.
     - Invalid parameters raise ValueError; this module never prints.
 """
+import random
+
 
 # direction: (bit, dx, dy, opposite)
 DIRECTIONS: dict[str, tuple[int, int, int, str]] = {

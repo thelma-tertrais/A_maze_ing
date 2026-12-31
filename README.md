@@ -76,7 +76,7 @@ Lines starting with `#` are comments; empty lines are ignored.
 
 Rules:
 
-- WIDTH and HEIGHT must be at least 2.
+- WIDTH and HEIGHT must be between 2 and 1000.
 - ENTRY and EXIT must be inside the maze and must be different.
 - The "42" pattern needs a maze of at least 9x7; in a smaller maze it is
   skipped and a message is shown.
